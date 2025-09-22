@@ -1,0 +1,189 @@
+# Cursor Rules - UI/UX Design Guidelines (Vercel Design Principles)
+
+## Visual Design Requirements
+
+### Color & Contrast
+- Always use APCA (Advanced Perceptual Contrast Algorithm) for color contrast calculations
+- Interactive elements must have distinct :hover, :active, and :focus states with increased contrast
+- Ensure WCAG AA compliance minimum, AAA preferred for text
+- Never use color alone to indicate status - always pair with icons or text
+
+### Typography
+- Apply `font-variant-numeric: tabular-nums` to all numerical data displays
+- Use typographic quotes: "" for primary, '' for nested quotations
+- Prevent widows and orphans with CSS or manual spacing adjustments
+- Maintain consistent type scale using ratios (1.2 for minor third, 1.25 for major third)
+
+### Spacing & Layout
+- Apply optical alignment - adjust elements ±1px for visual balance over mathematical precision
+- Use 8px base spacing unit consistently
+- Ensure all elements align to grid, baseline, or container edges
+- Design mobile-first with breakpoints at 640px, 768px, 1024px, 1280px
+- Minimize layout shift (CLS < 0.1) during loading and interactions
+
+## Interaction Standards
+
+### Keyboard Accessibility (Non-negotiable)
+- Every interactive element MUST be keyboard accessible
+- Tab order must follow logical flow
+- Focus states must be clearly visible (3:1 contrast ratio minimum)
+- Never use `outline: none` without providing alternative focus indication
+- Implement focus trapping for modals and overlays
+
+### Touch Targets
+- Mobile: 44x44px minimum touch target size
+- Desktop: 24x24px minimum click target size
+- Maintain 8px minimum spacing between interactive elements
+- Increase target size for primary actions
+
+### User Feedback
+- Provide immediate visual feedback for all interactions (<100ms)
+- Use optimistic UI updates for perceived performance
+- Implement deep-linking for all application states
+- Show loading skeletons instead of spinners for content areas
+
+## Accessibility Compliance
+
+### Semantic HTML
+- Always use semantic elements: nav, main, article, section, header, footer
+- Implement proper heading hierarchy (h1-h6)
+- Use button for actions, links for navigation
+- Form inputs must have associated labels
+
+### ARIA Implementation
+- Follow WAI-ARIA Authoring Patterns for all custom components
+- Required ARIA attributes for dynamic content:
+  - aria-live for updates
+  - aria-expanded for collapsibles
+  - aria-selected for selections
+  - aria-describedby for additional context
+- All images must have alt text or aria-label
+
+### Form Accessibility
+- Every input must have a visible or accessible label
+- Error messages must be programmatically associated with inputs
+- Required fields marked with aria-required="true"
+- Provide clear error states with aria-invalid="true"
+
+## Performance Guidelines
+
+### Rendering Optimization
+- Use CSS containment for complex components
+- Implement virtual scrolling for lists > 100 items
+- Debounce user inputs (300ms for search, 150ms for validation)
+- Minimize reflows and repaints
+
+### Loading Strategy
+- Implement progressive enhancement
+- Use code splitting at route boundaries
+- Lazy load below-fold content
+- Preload critical resources
+- Target Core Web Vitals:
+  - LCP < 2.5s
+  - FID < 100ms
+  - CLS < 0.1
+
+### State Management
+- Handle all states explicitly:
+  - Empty: Helpful message + primary action
+  - Loading: Skeleton screens or progress indicators
+  - Error: User-friendly message + recovery action
+  - Success: Clear confirmation + next steps
+  - Dense: Pagination or virtualization
+
+## Code Patterns
+
+### React/Next.js
+```typescript
+// Always use TypeScript
+interface ComponentProps {
+  // Define all props with proper types
+}
+
+// Functional components only
+const Component: FC<ComponentProps> = ({ prop }) => {
+  // Handle loading and error states
+  if (loading) return <Skeleton />;
+  if (error) return <ErrorState />;
+
+  return <div role="region" aria-label="...">{content}</div>;
+};
+```
+
+### CSS Guidelines
+```css
+/* Use CSS custom properties for theming */
+:root {
+  --color-primary: oklch(...);
+  --spacing-unit: 8px;
+}
+
+/* Use logical properties */
+.component {
+  margin-inline: auto;
+  padding-block: var(--spacing-unit);
+}
+
+/* Include focus states */
+.interactive:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+```
+
+## Testing Requirements
+
+### Automated Checks
+- Run accessibility audits with axe-core
+- Test keyboard navigation flows
+- Validate color contrast ratios
+- Check responsive behavior
+- Monitor performance metrics
+
+### Manual Validation
+- Test with screen readers (NVDA, VoiceOver)
+- Navigate using keyboard only
+- Verify on actual mobile devices
+- Test with slow network throttling
+- Validate with users using assistive technology
+
+## Development Workflow
+
+### Before Implementation
+1. Review design for accessibility issues
+2. Plan keyboard navigation flow
+3. Identify ARIA requirements
+4. Define loading and error states
+
+### During Development
+1. Use semantic HTML first
+2. Add ARIA only when necessary
+3. Test incrementally with keyboard
+4. Validate color contrast
+5. Check responsive behavior
+
+### Before Merge
+1. Run automated accessibility tests
+2. Test full keyboard navigation
+3. Verify screen reader announcements
+4. Check performance metrics
+5. Validate all user states are handled
+
+## Commands
+```bash
+# Always run before committing
+npm run lint
+npm run typecheck
+npm run test:a11y
+
+# Performance validation
+npm run build
+npm run analyze
+```
+
+## Principles Summary
+1. **Accessibility is not optional** - it's a core requirement
+2. **Performance directly impacts user experience** - optimize ruthlessly
+3. **Consistency creates usability** - follow established patterns
+4. **Test with real users and assistive technology** - assumptions kill accessibility
+5. **Progressive enhancement over graceful degradation** - build up, don't break down
